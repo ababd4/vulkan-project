@@ -1,0 +1,60 @@
+#pragma once
+
+#include "Graphics/Backend/Vulkan/VkCommon.h"
+
+#include <deque>
+#include <span>
+#include <vector>
+
+namespace Third
+{
+	struct DescriptorLayoutBuilder {
+
+		std::vector<VkDescriptorSetLayoutBinding> bindings;
+
+		void add_binding(uint32_t binding, VkDescriptorType type);
+		void clear();
+
+		VkDescriptorSetLayout build(VkDevice device, VkShaderStageFlags shaderStages, void* pNext = nullptr, VkDescriptorSetLayoutCreateFlags flags = 0);
+	};
+
+	struct DescriptorAllocatorGrowable {
+
+	public:
+		struct PoolSizeRatio {
+			VkDescriptorType type;
+			float ratio;
+		};
+
+		void Init(VkDevice device, uint32_t initialSets, std::span<PoolSizeRatio> poolRatios);
+		void Clear(VkDevice device);
+		void ClearPools(VkDevice device);
+		void DestroyPools(VkDevice device);
+
+		VkDescriptorSet Allocate(VkDevice device, VkDescriptorSetLayout layout, void* pNext = nullptr);
+
+	private:
+		VkDescriptorPool get_pool(VkDevice device);
+		VkDescriptorPool create_pool(VkDevice device, uint32_t setCount, std::span<PoolSizeRatio> poolRatio);
+
+		std::vector<PoolSizeRatio> ratios;
+		std::vector<VkDescriptorPool> fullPools;
+		std::vector<VkDescriptorPool> readyPools;
+		uint32_t setsPerPool;
+
+	};
+
+	struct DescriptorWriter {
+		std::deque<VkDescriptorImageInfo> imageInfos;
+		std::deque<VkDescriptorBufferInfo> bufferInfos;
+		std::vector<VkWriteDescriptorSet> writes;
+
+		void write_image(int binding, VkImageView image, VkSampler sampler, VkImageLayout layout, VkDescriptorType type);
+		void write_buffer(int binding, VkBuffer buffer, size_t size, size_t offset, VkDescriptorType type);
+
+		void clear();
+		void update_set(VkDevice device, VkDescriptorSet set);
+	};
+
+
+}

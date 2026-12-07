@@ -1,30 +1,52 @@
 #pragma once
 
-#include "Graphics/Backend/VkContext.h"
-#include "Graphics/Renderer/Renderer.h"
+#include "Graphics/Backend/Vulkan/VkContext.h"
+#include "Graphics/Backend/Vulkan/Uploader.h"
+#include "Graphics/Render/Renderer.h"
+#include "Graphics/Render/RenderSystem.h"
+#include "Graphics/Resource/ResourceManager.h"
 #include "Graphics/Asset/AssetManager.h"
-#include "Scene/Scene.h"
-#include "UI/ImGuiLayer.h"
+//#include "Graphics/Asset/AssetManager.h"
+//#include "Scene/Scene.h"
+//#include "UI/ImGuiLayer.h"
 #include "Window/Window.h"
-#include "Types.h"
 
-class ThirdEngine
+namespace Third
 {
-public:
+	class ThirdEngine
+	{
+	public:
 
-	void Init();
-	void Run();
-	void Cleanup();
+		void Init();
+		void Run();
+		void Cleanup();
 
-private:
+	private:
 
-	bool stopRendering = false;
+		bool stopRendering = false;
 
-	VulkanContext m_vulkanContext;
-	AssetManager m_AssetManager;
-	Renderer m_renderer;
-	Scene m_scene;
-	Window m_renderWindow;
-	ImGuiLayer m_imGuiLayer;
-	EngineStats m_stats = {};
-};
+		Window m_renderWindow;
+		VulkanContext m_vulkanContext;
+		Uploader m_uploader;
+		AssetManager m_assetManager;
+		ResourceManager m_resourceManager;
+		RenderSystem m_renderSystem;
+		Renderer m_renderer;
+		Scene m_scene;
+
+		// Material System
+		MaterialSystem pbr;
+		MaterialSystem phong;
+
+		void InitMaterialSystems();
+		void InitModels();
+		Handle<ModelResource> LoadModel(const std::filesystem::path& path, ShadingType type);
+
+		//AssetManager m_AssetManager;
+		//Renderer m_renderer;
+		//Scene m_scene;
+		//ImGuiLayer m_imGuiLayer;
+		//EngineStats m_stats = {};
+	};
+}
+

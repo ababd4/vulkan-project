@@ -119,6 +119,7 @@ void main()
     vec3 L = normalize(-sceneData.sunlightDirection.xyz);
     vec3 V = normalize(sceneData.cameraPos.xyz - inFragPos);
     vec3 H = normalize(L + V);
+    float NdotL = max(dot(N, L), 0.0);
 
     // base color
 	vec4 baseColorSample = texture(colorTex, inUV);
@@ -133,9 +134,10 @@ void main()
     }
 
 	// shadow mapping
-	float shadow = CalculateShadow(inLightSpacePosition, N, L);
-    float visibility = 1.0 - shadow;
-    //float visibility = 1.0;
+    float visibility = 1.0;
+    if (NdotL > 0.0) {
+        visibility -= CalculateShadow(inLightSpacePosition, N, L);
+    }
     
     // Metallic and Roughness
     vec4 mrSample = texture(metalRoughTex, inUV);
@@ -160,8 +162,7 @@ void main()
     vec3 kD = vec3(1.0) - kS;
     // metal has no diffuse reflection
     kD *= 1.0 - metallic;
-    float NdotL = max(dot(N, L), 0.0);
-    vec3 radiance = sceneData.sunlightColor.rgb * sceneData.sunlightColor.w;
+    vec3 radiance = sceneData.sunlightColor.rgb * sceneData.sunlightDirection.w;
     vec3 directLighting = (kD * baseColor / PI + specular) * radiance * NdotL * visibility;
 
     // ambient
@@ -173,12 +174,12 @@ void main()
     //outFragColor = texture(normalTex, inUV);
     //outFragColor = vec4(normalTS * 0.5 + 0.5, 1.0);
     //outFragColor = vec4(vec3(NdotL), 1.0);
-
     //outFragColor = vec4(vec3(1.0 - shadow), 1.0);
 
     vec3 finalColor = ambient + directLighting;
     // gamma correction
     finalColor = pow(finalColor, vec3(1.0 / 2.2));
     outFragColor = vec4(finalColor, alpha);
+    //outFragColor = vec4(N, alpha);
 }
 

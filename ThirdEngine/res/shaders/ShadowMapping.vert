@@ -14,6 +14,7 @@ struct Vertex
     float uv_y;
 
     vec4 color;
+    vec4 tangent;
 };
 
 layout(buffer_reference, std430)

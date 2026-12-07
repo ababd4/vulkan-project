@@ -12,7 +12,7 @@ struct DrawContext {
 class AssetManager;
 class Renderer;
 
-namespace GLTF {
+namespace gltf {
 	struct Model : public IRenderable
 	{
 		// storage for all the data on a given glTF file
@@ -31,16 +31,9 @@ namespace GLTF {
 
 		AllocatedBuffer materialDataBuffer{};
 
-		Model(VulkanContext* context, AssetManager* assetManager) : m_pContext(context), m_pAssetManager(assetManager) {}
-		~Model() { ClearAll(); };
+		void ClearAll(VulkanContext* context);
 
 		virtual void Draw(const glm::mat4& topMatrix, DrawContext& ctx);
-
-	private:
-
-		void ClearAll();
-		VulkanContext* m_pContext = nullptr;
-		AssetManager* m_pAssetManager = nullptr;
 	};
 
 	struct MeshNode : public Node {
@@ -109,7 +102,7 @@ namespace GLTF {
 
 		DescriptorWriter writer;
 
-		void Init(VkDevice device, Swapchain swapchain, Renderer* renderer, std::string vert, std::string frag);
+		void Init(VkDevice device, Renderer* renderer, std::string vert, std::string frag);
 		void ClearResources(VkDevice device);
 
 		MaterialInstance WriteMaterial(VkDevice device, MaterialPass pass, const MaterialResources& resources, DescriptorAllocatorGrowable& descriptorAllocator);

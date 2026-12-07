@@ -54,6 +54,14 @@ glm::mat4 Camera::GetViewMatrix() const
 	return glm::inverse(cameraTranslation * cameraRotation);
 }
 
+glm::mat4 Camera::GetProjectionMatrix(float aspect) const
+{
+	glm::mat4 proj = glm::perspective(glm::radians(fov), aspect, nearPlane, farPlane);
+	proj[1][1] *= -1;
+
+	return proj;
+}
+
 glm::mat4 Camera::GetRotationMatrix() const
 {
 	// fairly typical FPS style camera. we join the pitch and yaw rotations into

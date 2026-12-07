@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Core/Types.h"
+#include <glm/glm.hpp>
 #include <../../vendor/include/SDL/SDL_events.h>
 
 class Camera {
@@ -13,8 +13,9 @@ public:
 	void SetVelocity(glm::vec3 velocity) { m_velocity = velocity; }
 
 	glm::mat4 GetViewMatrix() const;
+	glm::mat4 GetProjectionMatrix(float aspect) const;
 	glm::mat4 GetRotationMatrix() const;
-	glm::vec3 GetPosition() { return m_position; }
+	glm::vec3 GetPosition() const { return m_position; }
 
 	void ProcessSDLEvent(const SDL_Event& e);
 
@@ -23,6 +24,11 @@ public:
 private:
 	glm::vec3 m_velocity;
 	glm::vec3 m_position;
+
+	// projection
+	float fov = 70;
+	float nearPlane = 0.1f;
+	float farPlane = 1000.0f;
 
 	// vertical rotation
 	float pitch{ 0.f };

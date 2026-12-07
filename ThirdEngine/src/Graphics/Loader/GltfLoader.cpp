@@ -2,17 +2,13 @@
 
 #include "Graphics/Renderer/Renderer.h"
 #include "Graphics/Asset/AssetManager.h"
+#include "Graphics/Backend/Buffer.h"
+
 #include <stb_image/stb_image.h>
 #include <glm/gtx/transform.hpp>
 
-void GLTF::Loader::Init(VulkanContext* context, AssetManager* assetManager)
-{
-	m_pContext = context;
-	m_pAssetManager = assetManager;
-}
-
 /*
-void GLTF::Loader::LoadMesh(Renderer* renderer, const std::filesystem::path path)
+void GLTF::Load::LoadMesh(Renderer* renderer, const std::filesystem::path path)
 {
 	std::cout << "Loading: " << path << std::endl;
 
@@ -189,12 +185,12 @@ void PrintImageChannelStatistics(
 	}
 }
 
-void GLTF::Loader::Load(VulkanContext* context, AssetManager* assetManager, Renderer* renderer, std::string_view filePath, std::string_view name, ShadingType shadingType)
+std::shared_ptr <gltf::Model> gltf::Load(const VulkanContext* context, Uploader* uploader, std::string_view filePath, std::string_view name, ShadingType shadingType)
 {
 	fmt::print("Loading GLTF: {}\n", filePath);
 
-	std::shared_ptr<GLTF::Model> scene = std::make_shared<GLTF::Model>(context, assetManager);
-	GLTF::Model& file = *scene.get();
+	std::shared_ptr<gltf::Model> scene = std::make_shared<gltf::Model>();
+	gltf::Model& file = *scene.get();
 
 	fastgltf::Parser parser{};
 
@@ -270,7 +266,7 @@ void GLTF::Loader::Load(VulkanContext* context, AssetManager* assetManager, Rend
 
 	// load all textures
 	for (fastgltf::Image& image : gltf.images) {
-		std::optional<AllocatedImage> img = LoadImage(assetManager, gltf, image, filePath);
+		std::optional<AllocatedImage> img = LoadImage(context, uploader, gltf, image, filePath);
 
 		if (img.has_value()) {
 			images.push_back(*img);
@@ -285,17 +281,17 @@ void GLTF::Loader::Load(VulkanContext* context, AssetManager* assetManager, Rend
 	}
 
 	// create buffer to hold the material data
-	file.materialDataBuffer = Buffer::CreateBuffer(context->GetAllocator(), sizeof(GLTF::MaterialSystem::MaterialConstants) * materialCount,
+	file.materialDataBuffer = Buffer::CreateBuffer(context->GetAllocator(), sizeof(gltf::MaterialSystem::MaterialConstants) * materialCount,
 		VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, VMA_MEMORY_USAGE_CPU_TO_GPU, false, "materialData");
 	int data_index = 0;
-	GLTF::MaterialSystem::MaterialConstants* sceneMaterialConstants = (GLTF::MaterialSystem::MaterialConstants*)file.materialDataBuffer.info.pMappedData;
+	gltf::MaterialSystem::MaterialConstants* sceneMaterialConstants = (gltf::MaterialSystem::MaterialConstants*)file.materialDataBuffer.info.pMappedData;
 
 	if (gltf.materials.empty())
 	{
 		std::shared_ptr<Material> defaultMat =
 			std::make_shared<Material>();
 
-		GLTF::MaterialSystem::MaterialResources resources;
+		gltf::MaterialSystem::MaterialResources resources;
 
 		resources.colorImage = assetManager->GetGreyImage();
 		resources.colorSampler = assetManager->GetDefaultSamplerLinear();
@@ -323,7 +319,7 @@ void GLTF::Loader::Load(VulkanContext* context, AssetManager* assetManager, Rend
 		materials.push_back(newMat);
 		file.materials[mat.name.c_str()] = newMat;
 
-		GLTF::MaterialSystem::MaterialConstants constants{};
+		gltf::MaterialSystem::MaterialConstants constants{};
 		constants.colorFactors.x = mat.pbrData.baseColorFactor[0];
 		constants.colorFactors.y = mat.pbrData.baseColorFactor[1];
 		constants.colorFactors.z = mat.pbrData.baseColorFactor[2];
@@ -356,7 +352,7 @@ void GLTF::Loader::Load(VulkanContext* context, AssetManager* assetManager, Rend
 			passType = MaterialPass::Transparent;
 		}
 
-		GLTF::MaterialSystem::MaterialResources materialResources;
+		gltf::MaterialSystem::MaterialResources materialResources;
 		// default the material textures
 		materialResources.colorImage = assetManager->GetWhiteImage();
 		materialResources.colorSampler = assetManager->GetDefaultSamplerLinear();
@@ -367,7 +363,7 @@ void GLTF::Loader::Load(VulkanContext* context, AssetManager* assetManager, Rend
 
 		// set the uniform buffer for the material data
 		materialResources.dataBuffer = file.materialDataBuffer.buffer;
-		materialResources.dataBufferOffset = data_index * sizeof(GLTF::MaterialSystem::MaterialConstants);
+		materialResources.dataBufferOffset = data_index * sizeof(gltf::MaterialSystem::MaterialConstants);
 		// grab textures from gltf file
 		// color textures
 		if (mat.pbrData.baseColorTexture.has_value()) {
@@ -547,7 +543,7 @@ void GLTF::Loader::Load(VulkanContext* context, AssetManager* assetManager, Rend
 			newmesh->surfaces.push_back(newSurface);
 		}
 
-		newmesh->meshBuffers = assetManager->UploadMesh(renderer, std::string(name), indices, vertices);
+		newmesh->meshBuffers = uploader->UploadMesh(std::string(name), indices, vertices);
 	}
 
 
@@ -605,8 +601,8 @@ void GLTF::Loader::Load(VulkanContext* context, AssetManager* assetManager, Rend
         }
     }
     
-	//return scene;
-	assetManager->SetGltfModel(std::string(name), scene);
+	return scene;
+	//assetManager->SetGltfModel(std::string(name), scene);
 
 	std::cout << "Successfully Loaded: " << std::string(name) << std::endl;
 
@@ -620,7 +616,7 @@ void GLTF::Loader::Load(VulkanContext* context, AssetManager* assetManager, Rend
 }
 
 // gltf using the numbers and properties from OpenGL, which do not match the vulkan ones, we need some conversion function
-VkFilter GLTF::Loader::ExtractFilter(fastgltf::Filter filter)
+VkFilter gltf::ExtractFilter(fastgltf::Filter filter)
 {
 	switch (filter) {
 		// nearest samplers
@@ -638,7 +634,7 @@ VkFilter GLTF::Loader::ExtractFilter(fastgltf::Filter filter)
 	}
 }
 
-VkSamplerMipmapMode GLTF::Loader::ExtractMipmapMode(fastgltf::Filter filter)
+VkSamplerMipmapMode gltf::ExtractMipmapMode(fastgltf::Filter filter)
 {
 	switch (filter) {
 	case fastgltf::Filter::NearestMipMapNearest:
@@ -652,7 +648,7 @@ VkSamplerMipmapMode GLTF::Loader::ExtractMipmapMode(fastgltf::Filter filter)
 	}
 }
 
-std::optional<AllocatedImage> GLTF::Loader::LoadImage(AssetManager* assetManager, fastgltf::Asset& asset, fastgltf::Image& image, const std::filesystem::path& gltfPath)
+std::optional<AllocatedImage> gltf::LoadImage(const VulkanContext* context, Uploader* uploader, fastgltf::Asset& asset, fastgltf::Image& image, const std::filesystem::path& gltfPath)
 {
 	AllocatedImage newImage{};
 
@@ -677,7 +673,7 @@ std::optional<AllocatedImage> GLTF::Loader::LoadImage(AssetManager* assetManager
 					imagesize.height = height;
 					imagesize.depth = 1;
 
-					newImage = assetManager->CreateImage(data, imagesize, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_USAGE_SAMPLED_BIT, true);
+					newImage = vkutil::image::CreateImage(context, uploader, data, imagesize, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_USAGE_SAMPLED_BIT, true);
 
 					stbi_image_free(data);
 				}
@@ -693,7 +689,7 @@ std::optional<AllocatedImage> GLTF::Loader::LoadImage(AssetManager* assetManager
 					imagesize.height = height;
 					imagesize.depth = 1;
 
-					newImage = assetManager->CreateImage(data, imagesize, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_USAGE_SAMPLED_BIT, true);
+					newImage = vkutil::image::CreateImage(context, uploader, data, imagesize, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_USAGE_SAMPLED_BIT, true);
 
 					stbi_image_free(data);
 				}
@@ -718,7 +714,7 @@ std::optional<AllocatedImage> GLTF::Loader::LoadImage(AssetManager* assetManager
 							imagesize.height = height;
 							imagesize.depth = 1;
 
-							newImage = assetManager->CreateImage(data, imagesize, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_USAGE_SAMPLED_BIT, true);
+							newImage = vkutil::image::CreateImage(context, uploader, data, imagesize, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_USAGE_SAMPLED_BIT, true);
 
 							stbi_image_free(data);
 						}

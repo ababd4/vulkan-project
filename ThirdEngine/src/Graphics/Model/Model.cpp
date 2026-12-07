@@ -1,91 +1,51 @@
 #include "Graphics/Model/Model.h"
+
 #include "Graphics/Backend/Buffer.h"
-#include "Graphics/Pipeline/PipelineBuilder.h"
+#include "Graphics/Backend/Vulkan/PipelineBuilder.h"
 #include "Graphics/Asset/AssetManager.h"
 #include "Graphics/Renderer/Renderer.h"
+#include "Graphics/Backend/Init.h"
+#include "Graphics/Backend/Image.h"
 
-void GLTF::Model::ClearAll()
+void gltf::Model::ClearAll(const VulkanContext* context)
 {
 	//std::cout << "image count = " << images.size() << std::endl;
 
-	descriptorPool.DestroyPools(m_pContext->GetDevice());
-	//vmaDestroyBuffer(m_pContext->GetAllocator(), materialDataBuffer.buffer, materialDataBuffer.allocation);
-	Buffer::DestroyBuffer(m_pContext->GetAllocator(), materialDataBuffer, false, "materialData");
+	descriptorPool.DestroyPools(context->GetDevice());
+	//vmaDestroyBuffer(
+	// 
+	// 
+	// 
+	// 
+	// ->GetAllocator(), materialDataBuffer.buffer, materialDataBuffer.allocation);
+	Buffer::DestroyBuffer(context->GetAllocator(), materialDataBuffer, false, "materialData");
 
 	for (auto& [k, v] : meshes)
 	{
 		//vmaDestroyBuffer(m_pContext->GetAllocator(), v->meshBuffers.indexBuffer.buffer, v->meshBuffers.indexBuffer.allocation);
 		//vmaDestroyBuffer(m_pContext->GetAllocator(), v->meshBuffers.vertexBuffer.buffer, v->meshBuffers.vertexBuffer.allocation);
 
-		Buffer::DestroyBuffer(m_pContext->GetAllocator(), v->meshBuffers.indexBuffer, false, "index");
-		Buffer::DestroyBuffer(m_pContext->GetAllocator(), v->meshBuffers.vertexBuffer, false, "vertex");
+		Buffer::DestroyBuffer(context->GetAllocator(), v->meshBuffers.indexBuffer, false, "index");
+		Buffer::DestroyBuffer(context->GetAllocator(), v->meshBuffers.vertexBuffer, false, "vertex");
 	}
 
-	for (auto& image : images) {
+	for (auto& image : images) 
+	{
+		//if (image.image == m_pAssetManager->GetErrorImage().image) {
+		//	//dont destroy the default images
+		//	continue;
+		//}
 
-		if (image.image == m_pAssetManager->GetErrorImage().image) {
-			//dont destroy the default images
-			continue;
-		}
-		m_pAssetManager->DestroyImage(image);
+		vkutil::image::DestroyImage(context, image);
 	}
 
 	for (auto& sampler : samplers) {
-		vkDestroySampler(m_pContext->GetDevice(), sampler, nullptr);
+		vkDestroySampler(context->GetDevice(), sampler, nullptr);
 	}
 }
 
-void GLTF::MaterialSystem::Init(VkDevice device, Swapchain swapchain, Renderer* renderer, std::string vert, std::string frag)
+void gltf::MaterialSystem::Init(VkDevice device, Renderer* renderer, std::string vert, std::string frag)
 {
-	//VkAttachmentDescription colorAttachment{};
-	//colorAttachment.format = swapchain.GetSwapchainImageFormat();
-	//colorAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
-	//colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-	//colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-	//colorAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
-	//colorAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-	//colorAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-	//colorAttachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
-
-	//VkAttachmentReference colorAttachmentRef{};
-	//colorAttachmentRef.attachment = 0;
-	//colorAttachmentRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-
-	//VkAttachmentDescription depthAttachment{};
-	//depthAttachment.format = swapchain.GetDepthImage().imageFormat;
-	//depthAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
-	//depthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-	//depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-	//depthAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
-	//depthAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-	//depthAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-	//depthAttachment.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
-
-	//VkAttachmentReference depthAttachmentRef{};
-	//depthAttachmentRef.attachment = 1;
-	//depthAttachmentRef.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
-
-	//VkSubpassDescription subpass{};
-	//subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
-
-	//subpass.colorAttachmentCount = 1;
-	//subpass.pColorAttachments = &colorAttachmentRef;
-	//subpass.pDepthStencilAttachment = &depthAttachmentRef;
-
-	//VkAttachmentDescription attachments[] = {
-	//	colorAttachment,
-	//	depthAttachment
-	//};
-
-	//VkRenderPassCreateInfo renderPassInfo{};
-	//renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
-	//renderPassInfo.attachmentCount = 2;
-	//renderPassInfo.pAttachments = attachments;
-	//renderPassInfo.subpassCount = 1;
-	//renderPassInfo.pSubpasses = &subpass;	
-
-	//VK_CHECK(vkCreateRenderPass(device, &renderPassInfo, nullptr, &renderPass));
-
 	VkFormat colorFormat = renderer->GetDrawImage().imageFormat;
 	VkFormat depthFormat = renderer->GetDepthImage().imageFormat;
 
@@ -157,7 +117,7 @@ void GLTF::MaterialSystem::Init(VkDevice device, Swapchain swapchain, Renderer* 
 	vkDestroyShaderModule(device, meshVertexShader, nullptr);
 }
 
-void GLTF::MaterialSystem::ClearResources(VkDevice device)
+void gltf::MaterialSystem::ClearResources(VkDevice device)
 {
 	vkDestroyPipeline(device, opaquePipeline.pipeline, nullptr);
 	vkDestroyPipelineLayout(device, opaquePipeline.layout, nullptr);
@@ -166,7 +126,7 @@ void GLTF::MaterialSystem::ClearResources(VkDevice device)
 	vkDestroyDescriptorSetLayout(device, materialLayout, nullptr);
 }
 
-MaterialInstance GLTF::MaterialSystem::WriteMaterial(VkDevice device, MaterialPass pass, const MaterialResources& resources, DescriptorAllocatorGrowable& descriptorAllocator)
+MaterialInstance gltf::MaterialSystem::WriteMaterial(VkDevice device, MaterialPass pass, const MaterialResources& resources, DescriptorAllocatorGrowable& descriptorAllocator)
 {
 	MaterialInstance matData;
 	matData.passType = pass;
@@ -191,7 +151,7 @@ MaterialInstance GLTF::MaterialSystem::WriteMaterial(VkDevice device, MaterialPa
 }
 
 
-void GLTF::MeshNode::Draw(const glm::mat4& topMatrix, DrawContext& ctx)
+void gltf::MeshNode::Draw(const glm::mat4& topMatrix, DrawContext& ctx)
 {
 	glm::mat4 nodeMatrix = topMatrix * worldTransform;
 
@@ -218,7 +178,7 @@ void GLTF::MeshNode::Draw(const glm::mat4& topMatrix, DrawContext& ctx)
 	Node::Draw(topMatrix, ctx);
 }
 
-void GLTF::Model::Draw(const glm::mat4& topMatrix, DrawContext& ctx)
+void gltf::Model::Draw(const glm::mat4& topMatrix, DrawContext& ctx)
 {
 	// create renderables from the scenenodes
 	for (auto& n : topNodes) {

@@ -2,7 +2,7 @@
 
 int main(int argc, char* argv[])
 {
-	ThirdEngine engine;
+	Third::ThirdEngine engine;
 
 	engine.Init();
 	engine.Run();

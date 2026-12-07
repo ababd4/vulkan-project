@@ -1,30 +1,45 @@
 #pragma once
 
-#include "Core/Types.h"
+#include "Scene/Entity.h"
 #include "Camera/Camera.h"
-#include "Window/Window.h"
-#include "Graphics/Asset/AssetManager.h"
+#include <SDL/SDL_events.h>
+#include <vector>
 
-class Scene
+namespace Third
 {
-public:
-	void Init(Window* window, AssetManager* assetManager);
-	void Update(EngineStats& stats);
+	class Scene
+	{
+	public:
 
-	void HandleSDLEvents(const SDL_Event& e);
+		void Init();
+		void Update();
+		void HandleSDLEvents(const SDL_Event& e);
 
-	GPUSceneData GetGPUSceneData() { return m_sceneData; }
-	DrawContext mainDrawContext;
+		// Entity management
+		Handle<Entity> CreateEntity(const std::string& name = "Unnamed Entity");
+		void DestroyEntity(Handle<Entity> handle);
+		Entity* GetEntity(Handle<Entity> handle);
+		const Entity* GetEntity(Handle<Entity> handle) const;
+		bool IsEntityValid(Handle<Entity> handle) const;
 
-private:
-	AssetManager* m_pAssetManager;
+		void SetParent(Handle<Entity> child, Handle<Entity> parent);
 
-	// Scene Data
-	GPUSceneData m_sceneData;
+		const std::vector<Entity>& GetEntities() const {
+			return m_entities;
+		}
 
-	// Camera
-	Camera m_mainCamera;
-	float zNear = 0.1f;
-	float zFar = 1000.0f;
-};
+		const Camera& GetCamera() const {
+			return mainCamera;
+		}
 
+	private:
+		std::vector<Entity> m_entities;
+		// to reuse freed slot, memory freed index
+		std::vector<u32> m_freeIndices;
+
+		Camera mainCamera;
+
+		void UpdateTransformHierarchy(Handle<Entity> entityHandle, const glm::mat4& parentWorldTransform);
+		bool IsDescendant(Handle<Entity> potentialDescendant, Handle<Entity> ancestor) const;
+	};
+}
