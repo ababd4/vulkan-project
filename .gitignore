@@ -1,4 +1,33 @@
-**/bin/
-**/x64/
-*.vcxproj.user
-.vs
+# ==========================================
+# Visual Studio & Build Artifacts
+# ==========================================
+.vs/
+x64/
+x86/
+Debug/
+Release/
+*.user
+*.suo
+*.pdb
+*.obj
+*.ilk
+*.exe
+*.dll
+*.lib
+imgui.ini
+
+# ==========================================
+# Binary Assets
+# ==========================================
+ThirdEngine/res/models/
+ThirdEngine/res/textures/
+
+# ==========================================
+# Shaders (Ignore compiled .spv binaries, keep sources)
+# ==========================================
+ThirdEngine/res/shaders/*
+!ThirdEngine/res/shaders/*.vert
+!ThirdEngine/res/shaders/*.frag
+!ThirdEngine/res/shaders/*.comp
+!ThirdEngine/res/shaders/*.glsl
+!ThirdEngine/res/shaders/*.bat
