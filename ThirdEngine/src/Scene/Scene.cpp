@@ -1,15 +1,17 @@
 #include "Scene.h"
 
+#include <iostream>
+
 namespace Third
 {
 	void Scene::Init()
 	{
-		mainCamera.Init(glm::vec3(0.f, 0.f, 5.f), glm::vec3(0.f, 0.f, 0.f));
+		mainCamera.Init(glm::vec3(0.f, 15.f, 15.f), glm::vec3(0.f, 0.f, 0.f));
 	}
 
 	void Scene::Update()
 	{
-		mainCamera.Update();
+		//mainCamera.Update();
 
 		for (u32 i = 0; i < static_cast<u32>(m_entities.size()); ++i)
 		{
@@ -23,11 +25,27 @@ namespace Third
 				UpdateTransformHierarchy(rootHandle, glm::mat4(1.0f));
 			}
 		}
+
+		if (glm::distance(m_entities[1].transform.position, m_entities[2].transform.position) <= 5) {
+			m_gameState = GameState::GameOver;
+		}
 	}
 
 	void Scene::HandleSDLEvents(const SDL_Event& e)
 	{
 		mainCamera.ProcessSDLEvent(e);
+
+		if (e.type == SDL_KEYDOWN) {
+			if (e.key.keysym.sym == SDLK_w) { m_entities[2].transform.position.z += -1; }
+			if (e.key.keysym.sym == SDLK_a) { m_entities[2].transform.position.x += -1; }
+			if (e.key.keysym.sym == SDLK_s) { m_entities[2].transform.position.z += 1; }
+			if (e.key.keysym.sym == SDLK_d) { m_entities[2].transform.position.x += 1; }
+		}
+
+		f32 trackVel = 0.01f;
+		glm::vec3 trackDir = m_entities[2].transform.position - m_entities[1].transform.position;
+		
+		m_entities[1].transform.position += trackDir * trackVel;
 	}
 
 	Handle<Entity> Scene::CreateEntity(const std::string& name/*= "Unnamed Entity"*/)

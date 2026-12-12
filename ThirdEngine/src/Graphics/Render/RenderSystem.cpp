@@ -100,8 +100,8 @@ namespace Third
 		glm::vec3 lightUp = glm::vec3(0.f, 0.f, 1.f);
 		glm::mat4 lightView = glm::lookAt(lightPosition, sceneCenter, lightUp);
 
-		float shadowHalfWidth = 30.f;
-		float shadowHalfHeight = 30.f;
+		float shadowHalfWidth = 20.f;
+		float shadowHalfHeight = 20.f;
 
 		float shadowNear = 10.f;
 		float shadowFar = 120.F;

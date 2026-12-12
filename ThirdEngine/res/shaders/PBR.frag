@@ -50,6 +50,7 @@ float CalculateShadow(vec4 lightSpacePosition, vec3 normal, vec3 directionToLigh
             0.0002
         );
 
+    
     // uv size that one texel of shadow map
     vec2 texelSize = 1.0 / vec2(textureSize(shadowMap, 0));
     float shadowSampleCount = 0.0;
@@ -63,9 +64,13 @@ float CalculateShadow(vec4 lightSpacePosition, vec3 normal, vec3 directionToLigh
             shadowSampleCount += currentDepth - bias > closestDepth ? 1.0 : 0.0;
         }
     }
-
+    
     float shadowRatio = shadowSampleCount / 25.0;
-
+    
+    /*
+    float closestDepth = texture(shadowMap, projectedCoords.xy).r;
+    float shadow = currentDepth - bias > closestDepth ? 1.0 : 0.0;
+    */
     return shadowRatio * 0.7;
 }
 

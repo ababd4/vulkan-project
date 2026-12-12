@@ -61,7 +61,6 @@ namespace Third
 			}
 
 			m_scene.Update();
-			//m_renderer.Render(m_scene, m_imGuiLayer);
 			RenderData data = m_renderSystem.BuildRenderData(m_scene, m_resourceManager, ((float)m_renderWindow.GetWindowExtent().width / (float)m_renderWindow.GetWindowExtent().height));
 			m_renderer.Render(data);
 
@@ -90,11 +89,12 @@ namespace Third
 	void ThirdEngine::InitModels()
 	{
 		// load model
-		Handle<ModelResource> caseModel = LoadModel("res/models/case.glb", ShadingType::PBR);
+		Handle<ModelResource> caseModel = LoadModel("res/models/floor.glb", ShadingType::PBR);
 		Handle<ModelResource> teapotModel = LoadModel("res/models/utah_teapot.glb", ShadingType::PBR);
+		Handle<ModelResource> cubeModel = LoadModel("res/models/cube.glb", ShadingType::PBR);
 
 		// apply to scene
-		Handle<Entity> caseEntity = m_scene.CreateEntity("Case");
+		Handle<Entity> caseEntity = m_scene.CreateEntity("floor");
 		if (Entity* e = m_scene.GetEntity(caseEntity)) {
 			e->model = caseModel;
 			e->transform.position = { 0.0f, 0.0f, 0.0f };
@@ -103,13 +103,14 @@ namespace Third
 		Handle<Entity> teapot1 = m_scene.CreateEntity("Teapot_1");
 		if (Entity* e = m_scene.GetEntity(teapot1)) {
 			e->model = teapotModel;
-			e->transform.position = { 0.0f, 10.0f, 0.0f };
+			e->transform.position = { 2.0f, 2.f, 6.0f };
+			e->transform.scale = { 2.f, 2.f, 2.f };
 		}
-		Handle<Entity> teapot2 = m_scene.CreateEntity("Teapot_2");
-		if (Entity* e = m_scene.GetEntity(teapot2)) {
-			e->model = teapotModel;
-			e->transform.position = { 2.0f, 0.0f, 0.0f };
-			e->transform.scale = { 0.5f, 0.5f, 0.5f };
+
+		Handle<Entity> cube1 = m_scene.CreateEntity("cube");
+		if (Entity* e = m_scene.GetEntity(cube1)) {
+			e->model = cubeModel;
+			e->transform.position = { 0.0f, 2.f, 0.0f };
 		}
 	}
 
