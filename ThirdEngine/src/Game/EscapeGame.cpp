@@ -1,5 +1,7 @@
 #include "EscapeGame.h"
 
+#include <cstdio>
+
 namespace Third
 {
 	void EscapeGame::Init(Scene& scene, Handle<ModelResource> player, Handle<ModelResource> enemy)
