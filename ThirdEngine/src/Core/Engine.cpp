@@ -25,10 +25,16 @@ namespace Third
 	{
 		SDL_Event e;
 		bool bQuit = false;
+		auto lastTime = std::chrono::steady_clock::now();
 
 		while (!bQuit) {
-			// begin clock
-			auto start = std::chrono::system_clock::now();
+			// clock
+			auto now = std::chrono::steady_clock::now();
+			f32 dt = std::chrono::duration<f32>(now - lastTime).count();
+			lastTime = now;
+			//if (dt > 0.05f) {
+			//	dt = 0.05f; // prevent warp
+			//}
 
 			// Detect SDL Events
 			while (SDL_PollEvent(&e) != 0) {
@@ -60,7 +66,7 @@ namespace Third
 				continue;
 			}
 
-			m_scene.Update();
+			m_scene.Update(dt);
 			RenderData data = m_renderSystem.BuildRenderData(m_scene, m_resourceManager, ((float)m_renderWindow.GetWindowExtent().width / (float)m_renderWindow.GetWindowExtent().height));
 			m_renderer.Render(data);
 
@@ -103,7 +109,7 @@ namespace Third
 		Handle<Entity> teapot1 = m_scene.CreateEntity("Teapot_1");
 		if (Entity* e = m_scene.GetEntity(teapot1)) {
 			e->model = teapotModel;
-			e->transform.position = { 2.0f, 2.f, 6.0f };
+			e->transform.position = { 10.0f, 2.f, 10.0f };
 			e->transform.scale = { 2.f, 2.f, 2.f };
 		}
 

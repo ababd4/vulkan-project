@@ -9,7 +9,6 @@ namespace Third
 {
 	enum GameState
 	{
-		Title,
 		Playing,
 		GameOver
 	};
@@ -19,7 +18,7 @@ namespace Third
 	public:
 
 		void Init();
-		void Update();
+		void Update(f32 dt);
 		void HandleSDLEvents(const SDL_Event& e);
 
 		// Entity management
