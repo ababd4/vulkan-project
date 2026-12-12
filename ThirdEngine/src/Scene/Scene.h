@@ -7,11 +7,7 @@
 
 namespace Third
 {
-	enum GameState
-	{
-		Playing,
-		GameOver
-	};
+	
 
 	class Scene
 	{
@@ -44,7 +40,6 @@ namespace Third
 		std::vector<u32> m_freeIndices;
 
 		Camera mainCamera;
-		GameState m_gameState = GameState::Playing;
 
 		void UpdateTransformHierarchy(Handle<Entity> entityHandle, const glm::mat4& parentWorldTransform);
 		bool IsDescendant(Handle<Entity> potentialDescendant, Handle<Entity> ancestor) const;

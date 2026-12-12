@@ -12,23 +12,7 @@ namespace Third
 	void Scene::Update(f32 dt)
 	{
 		//mainCamera.Update();
-
-		if (m_gameState == GameState::Playing) {
-			f32 speed = 10.f;
-			const Uint8* keys = SDL_GetKeyboardState(nullptr);
-			if (keys[SDL_SCANCODE_A] || keys[SDL_SCANCODE_LEFT]) { m_entities[2].transform.position.x -= speed * dt; }
-			if (keys[SDL_SCANCODE_D] || keys[SDL_SCANCODE_RIGHT]) { m_entities[2].transform.position.x += speed * dt; }
-			if (keys[SDL_SCANCODE_W] || keys[SDL_SCANCODE_UP]) { m_entities[2].transform.position.z -= speed * dt; }
-			if (keys[SDL_SCANCODE_S] || keys[SDL_SCANCODE_DOWN]) { m_entities[2].transform.position.z += speed * dt; }
-
-			f32 trackSpeed = 1.f;
-			glm::vec3 trackDir = m_entities[2].transform.position - m_entities[1].transform.position;
-			m_entities[1].transform.position += trackDir * trackSpeed * dt;
-
-			if (glm::distance(m_entities[2].transform.position, m_entities[1].transform.position) <= 5.0f) {
-				m_gameState = GameState::GameOver;
-			}
-		}
+		
 
 		for (u32 i = 0; i < static_cast<u32>(m_entities.size()); ++i)
 		{

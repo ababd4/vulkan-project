@@ -66,6 +66,7 @@ namespace Third
 				continue;
 			}
 
+			m_game.Update(dt, m_scene, m_renderWindow.GetWindow());
 			m_scene.Update(dt);
 			RenderData data = m_renderSystem.BuildRenderData(m_scene, m_resourceManager, ((float)m_renderWindow.GetWindowExtent().width / (float)m_renderWindow.GetWindowExtent().height));
 			m_renderer.Render(data);
@@ -106,18 +107,7 @@ namespace Third
 			e->transform.position = { 0.0f, 0.0f, 0.0f };
 		}
 
-		Handle<Entity> teapot1 = m_scene.CreateEntity("Teapot_1");
-		if (Entity* e = m_scene.GetEntity(teapot1)) {
-			e->model = teapotModel;
-			e->transform.position = { 10.0f, 2.f, 10.0f };
-			e->transform.scale = { 2.f, 2.f, 2.f };
-		}
-
-		Handle<Entity> cube1 = m_scene.CreateEntity("cube");
-		if (Entity* e = m_scene.GetEntity(cube1)) {
-			e->model = cubeModel;
-			e->transform.position = { 0.0f, 2.f, 0.0f };
-		}
+		m_game.Init(m_scene, cubeModel, teapotModel);
 	}
 
 	Handle<ModelResource> ThirdEngine::LoadModel(const std::filesystem::path& path, ShadingType type)
