@@ -25,10 +25,13 @@ namespace Third
 	{
 		SDL_Event e;
 		bool bQuit = false;
+		auto lastTime = std::chrono::steady_clock::now();
 
 		while (!bQuit) {
-			// begin clock
-			auto start = std::chrono::system_clock::now();
+			// clock
+			auto now = std::chrono::steady_clock::now();
+			f32 dt = std::chrono::duration<f32>(now - lastTime).count();
+			lastTime = now;
 
 			// Detect SDL Events
 			while (SDL_PollEvent(&e) != 0) {
@@ -60,8 +63,8 @@ namespace Third
 				continue;
 			}
 
-			m_scene.Update();
-			//m_renderer.Render(m_scene, m_imGuiLayer);
+			m_game.Update(dt, m_scene, m_renderWindow.GetWindow());
+			m_scene.Update(dt);
 			RenderData data = m_renderSystem.BuildRenderData(m_scene, m_resourceManager, ((float)m_renderWindow.GetWindowExtent().width / (float)m_renderWindow.GetWindowExtent().height));
 			m_renderer.Render(data);
 
@@ -90,27 +93,18 @@ namespace Third
 	void ThirdEngine::InitModels()
 	{
 		// load model
-		Handle<ModelResource> caseModel = LoadModel("res/models/case.glb", ShadingType::PBR);
+		Handle<ModelResource> caseModel = LoadModel("res/models/floor.glb", ShadingType::PBR);
 		Handle<ModelResource> teapotModel = LoadModel("res/models/utah_teapot.glb", ShadingType::PBR);
+		Handle<ModelResource> cubeModel = LoadModel("res/models/cube.glb", ShadingType::PBR);
 
 		// apply to scene
-		Handle<Entity> caseEntity = m_scene.CreateEntity("Case");
+		Handle<Entity> caseEntity = m_scene.CreateEntity("floor");
 		if (Entity* e = m_scene.GetEntity(caseEntity)) {
 			e->model = caseModel;
 			e->transform.position = { 0.0f, 0.0f, 0.0f };
 		}
 
-		Handle<Entity> teapot1 = m_scene.CreateEntity("Teapot_1");
-		if (Entity* e = m_scene.GetEntity(teapot1)) {
-			e->model = teapotModel;
-			e->transform.position = { 0.0f, 10.0f, 0.0f };
-		}
-		Handle<Entity> teapot2 = m_scene.CreateEntity("Teapot_2");
-		if (Entity* e = m_scene.GetEntity(teapot2)) {
-			e->model = teapotModel;
-			e->transform.position = { 2.0f, 0.0f, 0.0f };
-			e->transform.scale = { 0.5f, 0.5f, 0.5f };
-		}
+		m_game.Init(m_scene, cubeModel, teapotModel);
 	}
 
 	Handle<ModelResource> ThirdEngine::LoadModel(const std::filesystem::path& path, ShadingType type)

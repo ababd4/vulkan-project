@@ -6,6 +6,7 @@
 #include "Graphics/Render/RenderSystem.h"
 #include "Graphics/Resource/ResourceManager.h"
 #include "Graphics/Asset/AssetManager.h"
+#include "Game/EscapeGame.h"
 //#include "Graphics/Asset/AssetManager.h"
 //#include "Scene/Scene.h"
 //#include "UI/ImGuiLayer.h"
@@ -37,6 +38,9 @@ namespace Third
 		// Material System
 		MaterialSystem pbr;
 		MaterialSystem phong;
+
+		// Game
+		EscapeGame m_game;
 
 		void InitMaterialSystems();
 		void InitModels();

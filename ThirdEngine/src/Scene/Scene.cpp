@@ -1,15 +1,18 @@
 #include "Scene.h"
 
+#include <iostream>
+
 namespace Third
 {
 	void Scene::Init()
 	{
-		mainCamera.Init(glm::vec3(0.f, 0.f, 5.f), glm::vec3(0.f, 0.f, 0.f));
+		mainCamera.Init(glm::vec3(0.f, 15.f, 15.f), glm::vec3(0.f, 0.f, 0.f));
 	}
 
-	void Scene::Update()
+	void Scene::Update(f32 dt)
 	{
-		mainCamera.Update();
+		//mainCamera.Update();
+		
 
 		for (u32 i = 0; i < static_cast<u32>(m_entities.size()); ++i)
 		{
