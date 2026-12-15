@@ -177,6 +177,7 @@
     <ClCompile Include="src\Graphics\Render\RenderSystem.cpp" />
     <ClCompile Include="src\Graphics\Resource\ModelResource.h" />
     <ClCompile Include="src\Graphics\Resource\ResourceManager.cpp" />
+    <ClCompile Include="src\Input\Input.cpp" />
     <ClCompile Include="src\Main.cpp" />
     <ClCompile Include="src\Scene\Scene.cpp" />
     <ClCompile Include="vendor\include\stb_image\stb_image_build.cpp" />
@@ -235,6 +236,7 @@
     <ClInclude Include="src\Graphics\Resource\MeshResource.h" />
     <ClInclude Include="src\Graphics\Resource\ResourceManager.h" />
     <ClInclude Include="src\Graphics\Resource\TextureResource.h" />
+    <ClInclude Include="src\Input\Input.h" />
     <ClInclude Include="src\Scene\Entity.h" />
     <ClInclude Include="src\Scene\Transform.h" />
     <ClInclude Include="src\Scene\Scene.h" />

@@ -12,7 +12,7 @@ namespace Third
 	{
 		RenderData data;
 
-		data.sceneData = BuildGPUSceneData(scene, aspect);
+		data.sceneData = BuildSceneData(scene, aspect);
 
 		for (const auto& entity : scene.GetEntities())
 		{
@@ -72,7 +72,7 @@ namespace Third
 		return data;
 	}
 
-	GPUSceneData RenderSystem::BuildGPUSceneData(const Scene& scene, float aspect)
+	GPUSceneData RenderSystem::BuildSceneData(const Scene& scene, float aspect)
 	{
 		GPUSceneData data;
 

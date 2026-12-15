@@ -33,7 +33,9 @@ namespace Third
 			f32 dt = std::chrono::duration<f32>(now - lastTime).count();
 			lastTime = now;
 
-			// Detect SDL Events
+			m_input.BeginFrame();
+
+			// Detects SDL Events
 			while (SDL_PollEvent(&e) != 0) {
 				if (e.type == SDL_QUIT) {
 					bQuit = true;
@@ -53,8 +55,7 @@ namespace Third
 					}
 				}
 
-				m_scene.HandleSDLEvents(e);
-				//m_imGuiLayer.HandleEvent(&e);
+				m_input.ProcessMouseEvent(e);
 			}
 
 			// don't draw if the window is minimized
@@ -63,16 +64,16 @@ namespace Third
 				continue;
 			}
 
-			m_game.Update(dt, m_scene);
-			m_scene.Update(dt);
+			// Detects inputs
+			m_input.UpdateKeyboard();
+
+			// Engine updates
+			m_game.Update(dt, m_scene, m_input);
+			m_scene.Update(dt, m_input);
+
+			// Build RenderData and render
 			RenderData data = m_renderSystem.BuildRenderData(m_scene, m_resourceManager, ((float)m_renderWindow.GetWindowExtent().width / (float)m_renderWindow.GetWindowExtent().height));
 			m_renderer.Render(data);
-
-			// get clock again and compare with start clock
-			//auto end = std::chrono::system_clock::now();
-			//auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-			//m_stats.frameTime = elapsed.count() / 1000.f;
-			//m_stats.fps = 1000.0f / m_stats.frameTime;
 		}
 	}
 
@@ -126,7 +127,7 @@ namespace Third
 
 		// material
 		materialHandles.reserve(asset->materials.size());
-		Handle<MaterialResource> defaultMaterial;
+		Handle<MaterialResource> defaultMaterial = (type == ShadingType::PBR) ? pbr.GetDefaultMaterial() : phong.GetDefaultMaterial();
 		for (const MaterialAsset materialAsset : asset->materials) {
 			auto materialResource = std::make_unique<MaterialResource>();
 
@@ -135,13 +136,11 @@ namespace Third
 				std::cout << "Building PBR material\n";
 
 				materialResource = pbr.BuildMaterial(materialAsset, textureHandles, m_resourceManager);
-				defaultMaterial = pbr.GetDefaultMaterial();
 				break;
 			case ShadingType::Phong:
 				std::cout << "Building Phong material\n";
 
 				materialResource = phong.BuildMaterial(materialAsset, textureHandles, m_resourceManager);
-				defaultMaterial = pbr.GetDefaultMaterial();
 				break;
 			}
 

@@ -34,12 +34,10 @@ namespace Third
 		Reset(scene);
 	}
 
-	void Fnaf::Update(f32 dt, Scene& scene)
+	void Fnaf::Update(f32 dt, Scene& scene, const Input& input)
 	{
-		const Uint8* keys = SDL_GetKeyboardState(nullptr);
-
 		if (m_state == GameState::GameOver) {
-			if (keys[SDL_SCANCODE_R]) {
+			if (input.IsPressed(SDL_SCANCODE_R)) {
 				Reset(scene);
 			}
 			return;
@@ -47,23 +45,19 @@ namespace Third
 
 		m_survivalTime += dt;
 
-		bool spaceDown = (keys[SDL_SCANCODE_SPACE] != 0);
-		if (spaceDown && !m_prevSpace) {
+		if (input.IsPressed(SDL_SCANCODE_SPACE)) {
 			m_isCameraMode = !m_isCameraMode;
 		}
-		m_prevSpace = spaceDown;
 
 		if (m_isCameraMode) {
-			if (keys[SDL_SCANCODE_1]) m_currentCam = 1;
-			if (keys[SDL_SCANCODE_2]) m_currentCam = 2;
+			if (input.IsPressed(SDL_SCANCODE_1)) m_currentCam = 1;
+			if (input.IsPressed(SDL_SCANCODE_2)) m_currentCam = 2;
 		} 
 
 		Camera& cam = scene.GetCamera();
 		const int viewIndex = m_isCameraMode ? m_currentCam : 0;
 		cam.SetPosition(m_camPoints[viewIndex].position);
 		cam.SetRotation(m_camPoints[viewIndex].pitch, m_camPoints[viewIndex].yaw);
-
-		std::cout << viewIndex << std::endl;
 	}
 
 	void Fnaf::Reset(Scene& scene)

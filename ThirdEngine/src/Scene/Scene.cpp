@@ -6,13 +6,22 @@ namespace Third
 {
 	void Scene::Init()
 	{
-		mainCamera.Init(glm::vec3(0.f, 15.f, 15.f), glm::vec3(0.f, 0.f, 0.f));
+		m_devCamera.Init(glm::vec3(0.f, 0.f, 0.f), glm::vec3(0.f, 0.f, 0.f));
+		m_gameCamera.Init(glm::vec3(0.f, 15.f, 15.f), glm::vec3(0.f, 0.f, 0.f));
 	}
 
-	void Scene::Update(f32 dt)
+	void Scene::Update(f32 dt, const Input& input)
 	{
-		//mainCamera.Update();
-		
+		if (input.IsPressed(SDL_SCANCODE_F1)) {
+			CycleState();
+		}
+
+		if (m_state == SceneState::DEV) {
+			m_devCamera.Update(dt, input);
+		}
+		else if (m_state == SceneState::GAME) {
+			m_gameCamera.Update(dt, input);
+		}
 
 		for (u32 i = 0; i < static_cast<u32>(m_entities.size()); ++i)
 		{
@@ -28,9 +37,12 @@ namespace Third
 		}
 	}
 
-	void Scene::HandleSDLEvents(const SDL_Event& e)
+	void Scene::CycleState()
 	{
-		mainCamera.ProcessSDLEvent(e);
+		const u8 current = static_cast<u8>(m_state);
+		const u8 count = static_cast<u8>(SceneState::Count);
+		m_state = static_cast<SceneState>((current + 1) % count);
+		std::cout << static_cast<int>(current) << "->" << static_cast<int>(m_state) << std::endl;
 	}
 
 	Handle<Entity> Scene::CreateEntity(const std::string& name/*= "Unnamed Entity"*/)
@@ -167,5 +179,25 @@ namespace Third
 			current = entity->transform.parent;
 		}
 		return false;
+	}
+
+	Camera& Scene::GetCamera()
+	{
+		switch (m_state) {
+			case SceneState::DEV:
+				return m_devCamera;
+			case SceneState::GAME:
+				return m_gameCamera;
+		}
+	}
+
+	const Camera& Scene::GetCamera() const
+	{
+		switch (m_state) {
+		case SceneState::DEV:
+			return m_devCamera;
+		case SceneState::GAME:
+			return m_gameCamera;
+		}
 	}
 }

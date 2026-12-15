@@ -4,6 +4,7 @@
 #include "Core/Handle.h"
 #include "Scene/Scene.h"
 #include "Game/Game.h"
+#include "Input/Input.h"
 
 #include <glm/glm.hpp>
 #include <array>
@@ -30,7 +31,7 @@ namespace Third
 	{
 	public:
 		void Init(Scene& scene, const FnafModels& models);
-		void Update(f32 dt, Scene& scene);
+		void Update(f32 dt, Scene& scene, const Input& input);
 
 
 	private:
@@ -47,7 +48,6 @@ namespace Third
 
 		bool m_isCameraMode = false;
 		u32 m_currentCam = 1;
-		bool m_prevSpace = false;
 
 		GameState m_state = GameState::Playing;
 		f32 m_survivalTime = 0.0f;

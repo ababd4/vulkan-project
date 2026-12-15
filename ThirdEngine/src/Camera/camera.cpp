@@ -12,37 +12,34 @@ namespace Third
 		SetVelocity(velocity);
 	}
 
-	void Camera::Update()
+	void Camera::Update(f32 dt, const Input& input)
 	{
-		glm::mat4 cameraRotation = GetRotationMatrix();
-		m_position += glm::vec3(cameraRotation * glm::vec4(m_velocity * 0.1f, 0.f));
-	}
+		// 1. Updates rotation by amount of movement
+		const glm::vec2 mouseDelta = input.GetMouseDelta();
+		const Third::f32 sensitivity = 0.005f;
 
-	void Camera::ProcessSDLEvent(const SDL_Event& e)
-	{
-		if (e.type == SDL_KEYDOWN) {
-			if (e.key.keysym.sym == SDLK_w) { m_velocity.z = -1; }
-			if (e.key.keysym.sym == SDLK_a) { m_velocity.x = -1; }
-			if (e.key.keysym.sym == SDLK_s) { m_velocity.z = 1; }
-			if (e.key.keysym.sym == SDLK_d) { m_velocity.x = 1; }
-		}
+		yaw += mouseDelta.x * sensitivity;
+		pitch -= mouseDelta.y * sensitivity;
 
-		if (e.type == SDL_KEYUP) {
-			if (e.key.keysym.sym == SDLK_w) { m_velocity.z = 0; }
-			if (e.key.keysym.sym == SDLK_a) { m_velocity.x = 0; }
-			if (e.key.keysym.sym == SDLK_s) { m_velocity.z = 0; }
-			if (e.key.keysym.sym == SDLK_d) { m_velocity.x = 0; }
-		}
+		// set limit to prevent inverting
+		const Third::f32 maxPitch = glm::radians(89.0f);
+		if (pitch > maxPitch) pitch = maxPitch;
+		if (pitch < -maxPitch) pitch = -maxPitch;
 
-		if (e.type == SDL_MOUSEMOTION) {
-			yaw += (float)e.motion.xrel / 200.f;
-			pitch -= (float)e.motion.yrel / 200.f;
+		// 2. decide move direction by key inputs
+		glm::vec3 moveDir{ 0.0f };
+		if (input.IsDown(SDL_SCANCODE_W)) moveDir.z -= 1.0f;
+		if (input.IsDown(SDL_SCANCODE_S)) moveDir.z += 1.0f;
+		if (input.IsDown(SDL_SCANCODE_A)) moveDir.x -= 1.0f;
+		if (input.IsDown(SDL_SCANCODE_D)) moveDir.x += 1.0f;
+		if (input.IsDown(SDL_SCANCODE_E)) moveDir.y += 1.0f;
+		if (input.IsDown(SDL_SCANCODE_Q)) moveDir.y -= 1.0f;
 
-			// make sure that when pitch is out of bounds, screen doesn't get flipped
-			if (pitch > 50.0f)
-				pitch = 50.0f;
-			if (pitch < -50.0f)
-				pitch = -50.0f;
+		if (glm::length(moveDir) > 0.0f) {
+			const Third::f32 moveSpeed = 10.0f;
+			glm::mat4 cameraRotation = GetRotationMatrix();
+			glm::vec3 worldMove = glm::vec3(cameraRotation * glm::vec4(glm::normalize(moveDir), 0.0f));
+			m_position += worldMove * moveSpeed * dt;
 		}
 	}
 

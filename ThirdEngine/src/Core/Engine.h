@@ -6,6 +6,7 @@
 #include "Graphics/Render/RenderSystem.h"
 #include "Graphics/Resource/ResourceManager.h"
 #include "Graphics/Asset/AssetManager.h"
+#include "Input/Input.h"
 #include "Game/EscapeGame.h"
 #include "Game/Fnaf.h"
 //#include "Graphics/Asset/AssetManager.h"
@@ -39,6 +40,9 @@ namespace Third
 		// Material System
 		MaterialSystem pbr;
 		MaterialSystem phong;
+
+		// Input
+		Input m_input;
 
 		// Game
 		Fnaf m_game;

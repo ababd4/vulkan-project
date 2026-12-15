@@ -15,7 +15,7 @@ namespace Third
 		RenderData BuildRenderData(const Scene& scene, const ResourceManager& rm, float aspect);
 
 	private:
-		GPUSceneData BuildGPUSceneData(const Scene& scene, float aspect);
+		GPUSceneData BuildSceneData(const Scene& scene, float aspect);
 
 	};
 }

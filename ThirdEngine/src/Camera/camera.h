@@ -3,6 +3,7 @@
 #include <glm/glm.hpp>
 #include <../../vendor/include/SDL/SDL_events.h>
 #include "Core/Types.h"
+#include "Input/Input.h"
 
 namespace Third
 {
@@ -21,9 +22,7 @@ namespace Third
 		glm::mat4 GetRotationMatrix() const;
 		glm::vec3 GetPosition() const { return m_position; }
 
-		void ProcessSDLEvent(const SDL_Event& e);
-
-		void Update();
+		void Update(f32 dt, const Input& input);
 
 	private:
 		glm::vec3 m_velocity;
