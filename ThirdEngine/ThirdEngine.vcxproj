@@ -155,6 +155,7 @@
     <ClCompile Include="src\Core\DeletionQueue.h" />
     <ClCompile Include="src\Core\Engine.cpp" />
     <ClCompile Include="src\Game\EscapeGame.cpp" />
+    <ClCompile Include="src\Game\Fnaf.cpp" />
     <ClCompile Include="src\Graphics\Asset\AssetLoader.cpp" />
     <ClCompile Include="src\Graphics\Asset\AssetManager.cpp" />
     <ClCompile Include="src\Graphics\Asset\MeshAsset.h" />
@@ -200,6 +201,8 @@
     <ClInclude Include="src\Core\Handle.h" />
     <ClInclude Include="src\Core\Types.h" />
     <ClInclude Include="src\Game\EscapeGame.h" />
+    <ClInclude Include="src\Game\Fnaf.h" />
+    <ClInclude Include="src\Game\Game.h" />
     <ClInclude Include="src\Graphics\Asset\AssetLoader.h" />
     <ClInclude Include="src\Graphics\Asset\AssetManager.h" />
     <ClInclude Include="src\Graphics\Asset\MaterialAsset.h" />

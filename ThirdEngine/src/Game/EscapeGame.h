@@ -3,15 +3,11 @@
 #include "Core/Types.h"
 #include "Core/Handle.h"
 #include "Scene/Scene.h"
+#include "Game/Game.h"
 #include <SDL/SDL.h>
 
 namespace Third
 {
-	enum GameState
-	{
-		Playing,
-		GameOver
-	};
 
 	class EscapeGame 
 	{

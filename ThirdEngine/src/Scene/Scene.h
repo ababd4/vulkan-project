@@ -30,9 +30,8 @@ namespace Third
 			return m_entities;
 		}
 
-		const Camera& GetCamera() const {
-			return mainCamera;
-		}
+		Camera& GetCamera()  { return mainCamera; }
+		const Camera& GetCamera() const { return mainCamera; }
 
 	private:
 		std::vector<Entity> m_entities;

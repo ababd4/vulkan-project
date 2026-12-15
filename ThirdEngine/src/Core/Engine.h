@@ -7,6 +7,7 @@
 #include "Graphics/Resource/ResourceManager.h"
 #include "Graphics/Asset/AssetManager.h"
 #include "Game/EscapeGame.h"
+#include "Game/Fnaf.h"
 //#include "Graphics/Asset/AssetManager.h"
 //#include "Scene/Scene.h"
 //#include "UI/ImGuiLayer.h"
@@ -40,7 +41,7 @@ namespace Third
 		MaterialSystem phong;
 
 		// Game
-		EscapeGame m_game;
+		Fnaf m_game;
 
 		void InitMaterialSystems();
 		void InitModels();

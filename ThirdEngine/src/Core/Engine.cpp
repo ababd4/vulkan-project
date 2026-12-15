@@ -63,7 +63,7 @@ namespace Third
 				continue;
 			}
 
-			m_game.Update(dt, m_scene, m_renderWindow.GetWindow());
+			m_game.Update(dt, m_scene);
 			m_scene.Update(dt);
 			RenderData data = m_renderSystem.BuildRenderData(m_scene, m_resourceManager, ((float)m_renderWindow.GetWindowExtent().width / (float)m_renderWindow.GetWindowExtent().height));
 			m_renderer.Render(data);
@@ -93,18 +93,19 @@ namespace Third
 	void ThirdEngine::InitModels()
 	{
 		// load model
-		Handle<ModelResource> caseModel = LoadModel("res/models/floor.glb", ShadingType::PBR);
+		Handle<ModelResource> floorModel = LoadModel("res/models/floor.glb", ShadingType::PBR);
 		Handle<ModelResource> teapotModel = LoadModel("res/models/utah_teapot.glb", ShadingType::PBR);
 		Handle<ModelResource> cubeModel = LoadModel("res/models/cube.glb", ShadingType::PBR);
+		Handle<ModelResource> roomModel = LoadModel("res/models/room.glb", ShadingType::PBR);
 
-		// apply to scene
-		Handle<Entity> caseEntity = m_scene.CreateEntity("floor");
-		if (Entity* e = m_scene.GetEntity(caseEntity)) {
-			e->model = caseModel;
-			e->transform.position = { 0.0f, 0.0f, 0.0f };
-		}
+		FnafModels models = {
+			roomModel,
+			cubeModel,
+			cubeModel,
+			teapotModel
+		};
 
-		m_game.Init(m_scene, cubeModel, teapotModel);
+		m_game.Init(m_scene, models);
 	}
 
 	Handle<ModelResource> ThirdEngine::LoadModel(const std::filesystem::path& path, ShadingType type)
